@@ -56,3 +56,11 @@ Rastreador de tarjetas de crédito para México: periodos de corte, fechas lími
 - `npm run dev`: servidor local
 - `npm test`: pruebas de dominio
 - `npm run lint`
+
+## Modo de trabajo: aprendizaje
+Félix quiere escribir la lógica de dominio él mismo para practicar. En la fase 1:
+- Claude prepara el proyecto (configuración, carpetas, Vitest) y escribe las pruebas a partir de docs/domain.md, una regla a la vez.
+- Félix escribe las funciones en src/domain para que pasen las pruebas.
+- Claude no escribe el código de las funciones de dominio salvo que Félix lo pida explícitamente. Si se atora, primero da una pista, luego un ejemplo parcial y solo al final la solución.
+- Después de cada función, Claude revisa el código de Félix: claridad, casos borde, tipos, y explica el porqué de cada sugerencia.
+- Configuración, tooling y UI sí los puede escribir Claude, explicando lo que hace.

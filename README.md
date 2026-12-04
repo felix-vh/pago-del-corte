@@ -15,6 +15,8 @@ Most budgeting apps think in calendar months. Mexican credit cards don't. What y
 - **Who owes you.** A checklist of pending reimbursements per month.
 - **All cards view.** Groups every card by the month the payment is due, not by cut-off date.
 - **Income, fixed payments and savings.** Salary, side income (counted only once received), cash expenses and set-asides, ending in what's left for savings.
+- **Where your money is.** Checking and savings accounts kept apart, compared against what you still owe the banks.
+- **To-do list.** Pending transfers and payments you can tick off as you make them.
 
 ## Try the prototype
 

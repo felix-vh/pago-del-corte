@@ -153,6 +153,11 @@ section{display:flex;flex-direction:column;gap:10px}
     <div class="payers" id="payers"></div>
   </div>
 
+  <section id="notesSec">
+    <div class="sechead"><h2>Pendientes</h2><span class="hint" id="notesHint"></span></div>
+    <div class="list" id="notes"></div>
+  </section>
+
   <section>
     <div class="sechead"><h2>Por categoría</h2><span class="hint" id="catHint"></span></div>
     <div class="list" id="cats"></div>
@@ -375,6 +380,13 @@ function openIncome(e){e=e||{};const out=!!e.out;const mine=!!e.mine||out;
     const it={id:e.id||uid(),name,amount:amt,mine:mine&&!out,out};S.incomes=(S.incomes||[]).filter(x=>x.id!==it.id).concat(it);commit();closeSheet()});
   setTimeout(()=>$("fIncName").focus(),50);
 }
+function renderNotes(){const ns=S.notes||[];const pend=ns.filter(n=>!n.done).length;
+  $("notesHint").textContent=ns.length?(pend?pend+(pend===1?" pendiente":" pendientes"):"Todo hecho"):"";
+  $("notes").innerHTML=ns.map(n=>`<button type="button" class="row${n.done?" paid":""}" data-note="${n.id}" aria-pressed="${!!n.done}"><span class="chk${n.done?" on":""}" aria-hidden="true">✓</span><div class="main"><div class="t" style="white-space:normal">${esc(n.text)}</div>${n.sub?`<div class="s">${esc(n.sub)}</div>`:""}</div>${n.amount?`<div class="amt num">${money(n.amount)}</div>`:""}</button>`).join("")+(ns.length?"":`<div class="empty">Anota aquí lo que te falta mover o pagar, y márcalo cuando lo hagas.</div>`)+(ns.some(n=>n.done)?`<button type="button" class="row addrow" data-clear-notes="1">Quitar los ya hechos</button>`:"")+`<button type="button" class="row addrow" data-add-note="1">+ Agregar pendiente</button>`}
+function openNote(){
+  miniSheet("Nuevo pendiente",`<div class="field"><label class="label" for="nText">Qué falta hacer</label><input id="nText" placeholder="Ej. Pasar dinero a Inversiones"></div><div class="field"><label class="label" for="nAmt">Monto (opcional)</label><input id="nAmt" inputmode="decimal" placeholder="0.00"></div>`,
+    ()=>{const text=$("nText").value.trim();if(!text)return "Escribe qué falta hacer.";S.notes=(S.notes||[]).concat({id:uid(),text,amount:parseAmt($("nAmt").value)||0,done:false})},null);
+}
 let openCat=null;
 function catList(rows,tot,src,showCard){return rows.map(([k,v])=>{const open=openCat===k;
   let h=`<button type="button" class="row" data-cat="${esc(k)}" aria-expanded="${open}"><div class="main"><div class="t">${esc(k)}</div><div class="bar"><i style="width:${tot?v/tot*100:0}%"></i></div></div><div class="amt num">${money(v)}</div><span class="chev" aria-hidden="true">${open?"−":"+"}</span></button>`;
@@ -430,6 +442,7 @@ function renderAll(){
 }
 
 function render(){
+  renderNotes();
   if(S.activeCard==="all"&&S.cards.length>1)return renderAll();
   setHeads("Movimientos del periodo","Meses sin intereses");
   const c=card();
@@ -565,6 +578,9 @@ document.addEventListener("click",ev=>{
   if(t.dataset.addOut){openIncome({out:true});return}
   if(t.dataset.addExtra){openExtra();return}
   if(t.dataset.addAcc){openAccount();return}
+  if(t.dataset.note){const n=(S.notes||[]).find(x=>x.id===t.dataset.note);if(n){n.done=!n.done;commit()}return}
+  if(t.dataset.addNote){openNote();return}
+  if(t.dataset.clearNotes){S.notes=(S.notes||[]).filter(n=>!n.done);commit();return}
   if(t.dataset.addRec){openRecurring();return}
   if(t.dataset.addCash){openCash();return}
   if(t.dataset.editCash){openCash((S.cash||[]).find(x=>x.id===t.dataset.editCash));return}
@@ -614,6 +630,15 @@ render();
       const snap=await docRef.get();
       if(snap.exists){try{const o=JSON.parse(snap.data().state);if(valid(o)){S=o;lsSet();viewKey=null;render()}}catch(e){}}
       else if(S.items.length||S.plans.length){flush()}
+      /* Mantiene la vista al día si los datos cambian desde otro lugar (otra pestaña, otro dispositivo o Claude) */
+      docRef.onSnapshot(sn=>{
+        if(!sn.exists||(sn.metadata&&sn.metadata.hasPendingWrites)||saving)return;
+        try{const o=JSON.parse(sn.data().state);if(!valid(o))return;
+          if(JSON.stringify(o)===JSON.stringify(S))return;
+          const keepCard=S.activeCard;S=o;if(keepCard&&(keepCard==="all"||S.cards.some(c=>c.id===keepCard)))S.activeCard=keepCard;
+          lsSet();if(!$("sheetHost").innerHTML)render();
+        }catch(e){}
+      },()=>{});
       $("syncNote").textContent="Guardado en tu cuenta. Solo tú lo ves.";
     }else{$("syncNote").textContent="Guardado solo en este navegador."}
   }catch(e){$("syncNote").textContent="Guardado solo en este navegador."}
@@ -621,6 +646,7 @@ render();
 })();
 })();
 </script>
+
 
 </body>
 </html>
