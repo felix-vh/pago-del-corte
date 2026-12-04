@@ -52,10 +52,14 @@ Rastreador de tarjetas de crédito para México: periodos de corte, fechas lími
 - Las API keys (LLM, Supabase service role) van en variables de entorno y nunca en el cliente. Para importar PDFs, preferir que cada usuario use su propia key o que el procesamiento ocurra en el servidor sin persistir el PDF.
 - Commits pequeños y descriptivos. Cada regla de dominio nueva llega con su prueba.
 
-## Comandos (cuando exista la app)
-- `npm run dev`: servidor local
-- `npm test`: pruebas de dominio
-- `npm run lint`
+## Comandos
+- `npm test`: pruebas de dominio (Vitest)
+- `npm run test:watch`: pruebas en modo continuo mientras se programa
+- `npm run typecheck`: revisión de tipos con TypeScript
+- `npm run script scripts/archivo.ts`: correr un script de práctica
+- Desde la fase 2: `npm run dev` (servidor local) y `npm run lint`
+
+Next.js se agrega en la fase 2; la fase 1 solo usa TypeScript y Vitest.
 
 ## Modo de trabajo: aprendizaje
 Félix quiere escribir la lógica de dominio él mismo para practicar. En la fase 1:
