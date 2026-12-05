@@ -28,5 +28,5 @@ export function periodKey(date: string, cut: number): number {
   if (day <= effectiveCut(year, month0, cut)) {
     return key;
   }
-    return key + 1;
+  return key + 1;
 }
