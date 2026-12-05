@@ -1,6 +1,8 @@
 // Meses sin intereses. Reglas en docs/domain.md, sección 2.
 // Félix escribe estas funciones; las pruebas están en msi.test.ts.
 
+import { periodKey } from './periods';
+
 /** Un plan a meses. Montos en centavos. */
 export type MsiPlan = {
   total: number;
@@ -37,10 +39,20 @@ export function msiInstallment(plan: MsiPlan, n: number): number {
 
 /** Qué número de mensualidad cae en el periodo `k` de una tarjeta con corte `cut`. */
 export function msiNumber(plan: MsiPlan, k: number, cut: number): number {
-  throw new Error('Pendiente: msiNumber');
+  const purchaseKey = periodKey(plan.date, cut);
+  const periodDiff = k - purchaseKey;
+  return periodDiff + 1;
 }
 
 /** Saldo que falta por pagar después de la mensualidad `n`. */
 export function msiRemaining(plan: MsiPlan, n: number): number {
-  throw new Error('Pendiente: msiRemaining');
+  if (n < 1) {
+    return plan.total;
+  }
+
+  if (n >= plan.months) {
+    return 0;
+  }
+  const paid = msiBase(plan) * n;
+  return plan.total - paid;
 }

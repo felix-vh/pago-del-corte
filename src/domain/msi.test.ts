@@ -61,6 +61,10 @@ describe('msiNumber', () => {
     expect(msiNumber(conMensualidad, k(2026, 10), 16)).toBe(0);
   });
 
+  it('después de terminar el plan sigue contando (no regresa 0)', () => {
+    expect(msiNumber(conMensualidad, k(2027, 6), 16)).toBe(8);
+  });
+
   it('una compra después del corte empieza en el periodo siguiente', () => {
     const despuesDelCorte: MsiPlan = { ...conMensualidad, date: '2026-11-20' };
     expect(msiNumber(despuesDelCorte, k(2026, 11), 16)).toBe(0);
